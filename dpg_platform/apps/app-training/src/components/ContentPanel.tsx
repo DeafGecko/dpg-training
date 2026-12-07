@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { getStoryIconByFile } from "../constants/storyIcons";
 import { ThemeType } from "../hooks/use-theme";
+import { ViewPreferences } from "../hooks/use-view-preferences";
 import { parseMediaString } from "../utils/dataHelper";
 import PdfViewer from "./PdfViewer";
 
@@ -154,10 +155,12 @@ export default function ContentPanel({
   story,
   colors,
   theme,
+  viewPrefs,
 }: {
   story: Story | null;
   colors: any;
   theme: ThemeType;
+  viewPrefs: ViewPreferences;
 }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [pagerHeight, setPagerHeight] = useState(0);
@@ -183,24 +186,29 @@ export default function ContentPanel({
   const lexiconPdf = parseMediaString(story?.["lexicon-color"])[0] ?? null;
   const exegesisPdf = parseMediaString(story?.exegesis_slides)[0] ?? null;
 
-  // Default mode priority per story: Sign Roots -> Storyboard -> Exegesis -> Lexicon
+  // A mode is shown when the story has content for it and the translator has
+  // it turned on in Settings. Listed in default priority order.
+  const visibleModes = (
+    [
+      ["signRoots", signRootsSlides.length > 0],
+      ["storyboard", storyboardSlides.length > 0],
+      ["exegesis", !!exegesisPdf],
+      ["lexicon", !!lexiconPdf],
+    ] as [Mode, boolean][]
+  )
+    .filter(([key, hasContent]) => hasContent && viewPrefs[key])
+    .map(([key]) => key);
+  const isVisible = (key: Mode) => visibleModes.includes(key);
+
+  // New story: open the first visible mode.
   useEffect(() => {
-    if (signRootsSlides.length > 0) {
-      setMode("signRoots");
-      return;
-    }
-    if (storyboardSlides.length > 0) {
-      setMode("storyboard");
-      return;
-    }
-    if (exegesisPdf) {
-      setMode("exegesis");
-      return;
-    }
-    if (lexiconPdf) {
-      setMode("lexicon");
-    }
+    if (visibleModes.length > 0) setMode(visibleModes[0]);
   }, [story]);
+
+  // A preference turned off the current mode: fall back to the first visible.
+  useEffect(() => {
+    if (!isVisible(mode) && visibleModes.length > 0) setMode(visibleModes[0]);
+  }, [viewPrefs]);
 
   // Reset to first slide when story or mode changes
   useEffect(() => {
@@ -233,16 +241,25 @@ export default function ContentPanel({
     );
   }
 
-  const pdfUrl =
-    mode === "lexicon" ? lexiconPdf : mode === "exegesis" ? exegesisPdf : null;
-  const slides =
-    mode === "storyboard"
+  const modeShown = isVisible(mode);
+  const pdfUrl = !modeShown
+    ? null
+    : mode === "lexicon"
+      ? lexiconPdf
+      : mode === "exegesis"
+        ? exegesisPdf
+        : null;
+  const slides = !modeShown
+    ? []
+    : mode === "storyboard"
       ? storyboardSlides
       : mode === "signRoots"
         ? signRootsSlides
         : [];
-  const hasStoryboard = storyboardSlides.length > 0;
-  const hasSignRoots = signRootsSlides.length > 0;
+  const emptyMessage =
+    visibleModes.length === 0
+      ? "All views are turned off. Turn them on in Settings."
+      : "No media available for this view.";
 
   const total = slides.length;
   const currentItem = slides[slideIndex];
@@ -300,20 +317,21 @@ export default function ContentPanel({
     Icon: typeof FileText;
     show: boolean;
   }[] = [
-    { key: "lexicon", label: "Lexicon", Icon: FileText, show: !!lexiconPdf },
-    { key: "exegesis", label: "Exegesis", Icon: FileText, show: !!exegesisPdf },
+    { key: "lexicon", label: "Lexicon", Icon: FileText, show: isVisible("lexicon") },
+    { key: "exegesis", label: "Exegesis", Icon: FileText, show: isVisible("exegesis") },
     {
       key: "storyboard",
       label: "Storyboard",
       Icon: Video,
-      show: hasStoryboard,
+      show: isVisible("storyboard"),
     },
-    { key: "signRoots", label: "Sign Roots", Icon: Video, show: hasSignRoots },
+    { key: "signRoots", label: "Sign Roots", Icon: Video, show: isVisible("signRoots") },
   ];
 
   // Story icon download (web only), from the story's `story_icon` file name.
   const storyPng = getStoryIconByFile(story?.story_icon);
-  const canDownloadIcon = !!storyPng && typeof document !== "undefined";
+  const canDownloadIcon =
+    viewPrefs.icon && !!storyPng && typeof document !== "undefined";
 
   const ModeButtons = () => (
     <View style={styles.headerButtons}>
@@ -631,8 +649,8 @@ export default function ContentPanel({
                 alignItems: "center",
               }}
             >
-              <Text style={{ color: "#888" }}>
-                No media available for this mode.
+              <Text style={{ color: "#888", textAlign: "center" }}>
+                {emptyMessage}
               </Text>
             </View>
           )}
@@ -743,8 +761,8 @@ export default function ContentPanel({
             />
           ) : null}
           {!pdfUrl && total === 0 && (
-            <Text style={{ color: "#fff" }}>
-              No media available for this view.
+            <Text style={{ color: "#fff", textAlign: "center" }}>
+              {emptyMessage}
             </Text>
           )}
           {total > 1 && <NavArrows />}

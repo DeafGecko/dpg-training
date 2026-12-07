@@ -18,6 +18,11 @@ import ChurchIcon from "../../assets/icons/topics/T-02/555-church.svg";
 import MissionIcon from "../../assets/icons/topics/T-03/555-mission.svg";
 import LukeIcon from "../../assets/icons/topics/B-42/42.000.000-000.svg";
 import { ThemeType } from "../hooks/use-theme";
+import {
+  VIEW_OPTIONS,
+  ViewKey,
+  ViewPreferences,
+} from "../hooks/use-view-preferences";
 
 export const ALL_TOPICS: {
   id: string;
@@ -57,6 +62,8 @@ type SidebarProps = {
   colors: any;
   theme: ThemeType;
   onThemeChange: (theme: ThemeType) => void;
+  viewPrefs: ViewPreferences;
+  onViewPrefChange: (key: ViewKey, value: boolean) => void;
   onClose?: () => void;
   onLogout?: () => void;
 };
@@ -68,6 +75,8 @@ export default function Sidebar({
   colors,
   theme,
   onThemeChange,
+  viewPrefs,
+  onViewPrefChange,
   onClose,
   onLogout,
 }: SidebarProps) {
@@ -237,6 +246,31 @@ export default function Sidebar({
                 {theme === key && <Text style={styles.themeCheck}>✓</Text>}
               </TouchableOpacity>
             ))}
+            <Text style={[styles.modalTitle, styles.modalSectionTitle]}>
+              Show in story view
+            </Text>
+            {VIEW_OPTIONS.map(({ key, label }) => {
+              const on = viewPrefs[key];
+              return (
+                <TouchableOpacity
+                  key={key}
+                  style={styles.prefRow}
+                  onPress={() => onViewPrefChange(key, !on)}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={label}
+                >
+                  <Text style={[styles.themeLabel, styles.prefLabel]}>
+                    {label}
+                  </Text>
+                  <View style={[styles.toggleTrack, on && styles.toggleTrackOn]}>
+                    <View
+                      style={[styles.toggleKnob, on && styles.toggleKnobOn]}
+                    />
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
             {onLogout && (
               <TouchableOpacity
                 style={styles.logoutRow}
@@ -379,6 +413,43 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#333",
     marginBottom: 14,
+  },
+  modalSectionTitle: {
+    marginTop: 14,
+    marginBottom: 6,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: "#eee",
+  },
+  prefRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+  },
+  prefLabel: {
+    marginLeft: 0,
+  },
+  toggleTrack: {
+    width: 38,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#ccc",
+    padding: 2,
+    justifyContent: "center",
+  },
+  toggleTrackOn: {
+    backgroundColor: "#4a6b7c",
+  },
+  toggleKnob: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#fff",
+  },
+  toggleKnobOn: {
+    alignSelf: "flex-end",
   },
   themeRow: {
     flexDirection: "row",

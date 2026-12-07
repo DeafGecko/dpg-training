@@ -13,6 +13,7 @@ import ContentPanel from "../components/ContentPanel";
 import Sidebar, { ALL_TOPICS } from "../components/Sidebar";
 import TopBar from "../components/TopBar";
 import { useThemeManager } from "../hooks/use-theme";
+import { useViewPreferences } from "../hooks/use-view-preferences";
 import { clearAuthSession, getAuthSession } from "../utils/authSession";
 
 const normalizeKey = (v: string) => v.replace(/[“”„‘’']/g, "").trim();
@@ -48,6 +49,7 @@ export default function Training() {
   const [authed, setAuthed] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
   const { colors, theme, setTheme } = useThemeManager();
+  const { prefs: viewPrefs, setPref: setViewPref } = useViewPreferences();
   const [activeTopic, setActiveTopic] = useState<string | null>(null);
   const [activeStory, setActiveStory] = useState<any>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -150,6 +152,8 @@ export default function Training() {
       colors={colors}
       theme={theme}
       onThemeChange={setTheme}
+      viewPrefs={viewPrefs}
+      onViewPrefChange={setViewPref}
       onClose={isMobile ? closeDrawer : undefined}
       onLogout={handleLogout}
     />
@@ -196,7 +200,12 @@ export default function Training() {
             onHamburgerPress={isMobile ? openDrawer : undefined}
           />
         )}
-        <ContentPanel story={activeStory} colors={colors} theme={theme} />
+        <ContentPanel
+          story={activeStory}
+          colors={colors}
+          theme={theme}
+          viewPrefs={viewPrefs}
+        />
       </View>
     </View>
   );
