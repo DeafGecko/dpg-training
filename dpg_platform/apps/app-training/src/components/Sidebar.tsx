@@ -258,6 +258,7 @@ export default function Sidebar({
                   onPress={() => onViewPrefChange(key, !on)}
                   accessibilityRole="switch"
                   accessibilityState={{ checked: on }}
+                  aria-checked={on}
                   accessibilityLabel={label}
                 >
                   <Text style={[styles.themeLabel, styles.prefLabel]}>

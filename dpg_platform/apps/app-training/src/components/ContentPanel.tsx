@@ -20,6 +20,7 @@ import { parseMediaString } from "../utils/dataHelper";
 import PdfViewer from "./PdfViewer";
 
 type Story = {
+  theme_id?: string;
   story_title: string;
   story_icon?: string | null;
   "book-bible"?: string;
@@ -55,24 +56,62 @@ const getVimeoEmbedUrl = (url: string): string | null => {
     : `https://player.vimeo.com/video/${id}?autoplay=0`;
 };
 
-// Web: save a bundled image asset to the user's computer under `fileName`.
-async function downloadAsset(source: any, fileName: string) {
-  const uri: string | undefined =
-    typeof source === "string" ? source : source?.uri;
-  if (!uri || typeof document === "undefined") return;
-  try {
-    const blob = await (await fetch(uri)).blob();
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = href;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(href);
-  } catch {
-    window.open(uri, "_blank");
-  }
+// Web: download a same-site file under `fileName`. A plain <a download> link
+// starts the download synchronously inside the click (Safari requires that).
+function downloadUrl(url: string, fileName: string) {
+  if (typeof document === "undefined") return;
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+const assetUri = (source: any): string | undefined =>
+  typeof source === "string" ? source : source?.uri;
+
+// URL of a story's icon, from its `story_icon` file name.
+// Production: scripts/clean-dist.js publishes assets/icons/topics/<theme>/<file>
+// at /topics/<theme>/<file>. The dev server doesn't, so use the bundled asset.
+function storyIconUrl(story: Story | null): string | undefined {
+  const file = story?.story_icon?.trim();
+  if (!file || !story?.theme_id) return undefined;
+  if (__DEV__) return assetUri(getStoryIconByFile(file)?.source);
+  return `/topics/${story.theme_id}/${encodeURIComponent(file)}`;
+}
+
+// Icon thumbnail + download symbol. Hides itself if the icon can't be loaded.
+function StoryIconDownload({
+  url,
+  fileName,
+  borderColor,
+  color,
+}: {
+  url: string;
+  fileName: string;
+  borderColor: string;
+  color: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [url]);
+  if (failed) return null;
+
+  return (
+    <TouchableOpacity
+      onPress={() => downloadUrl(url, fileName)}
+      accessibilityRole="button"
+      accessibilityLabel="Download story icon"
+      style={[styles.headerBtn, styles.headerBtnOutline, { borderColor }]}
+    >
+      <Image
+        source={{ uri: url }}
+        style={styles.downloadThumb}
+        onError={() => setFailed(true)}
+      />
+      <Download size={15} color={color} strokeWidth={2.25} />
+    </TouchableOpacity>
+  );
 }
 
 const isExternalLink = (url: string) =>
@@ -329,25 +368,20 @@ export default function ContentPanel({
   ];
 
   // Story icon download (web only), from the story's `story_icon` file name.
-  const storyPng = getStoryIconByFile(story?.story_icon);
-  const canDownloadIcon =
-    viewPrefs.icon && !!storyPng && typeof document !== "undefined";
+  const iconUrl =
+    viewPrefs.icon && typeof document !== "undefined"
+      ? storyIconUrl(story)
+      : undefined;
 
   const ModeButtons = () => (
     <View style={styles.headerButtons}>
-      {canDownloadIcon && storyPng && (
-        <TouchableOpacity
-          onPress={() => downloadAsset(storyPng.source, storyPng.file)}
-          accessibilityLabel="Download story icon"
-          style={[
-            styles.headerBtn,
-            styles.headerBtnOutline,
-            { borderColor: outlineBorderColor },
-          ]}
-        >
-          <Image source={storyPng.source} style={styles.downloadThumb} />
-          <Download size={15} color={outlineTextColor} strokeWidth={2.25} />
-        </TouchableOpacity>
+      {iconUrl && story.story_icon && (
+        <StoryIconDownload
+          url={iconUrl}
+          fileName={story.story_icon.trim()}
+          borderColor={outlineBorderColor}
+          color={outlineTextColor}
+        />
       )}
       {modeOptions
         .filter((option) => option.show)
@@ -581,13 +615,16 @@ export default function ContentPanel({
   if (isMobile && !isLandscape) {
     return (
       <View style={[styles.container, { backgroundColor: "#111" }]}>
+        {/* Phone: title on its own line, buttons in a sideways-scrolling row
+            below it, so neither gets squeezed off screen. */}
         <View
           style={[
             styles.headerBar,
+            styles.headerBarStacked,
             { backgroundColor: colors.backgroundElement ?? "#d6d4a8" },
           ]}
         >
-          <View style={styles.headerLeft}>
+          <View>
             <Text
               style={[styles.storyTitle, { color: titleColor }]}
               numberOfLines={1}
@@ -600,7 +637,14 @@ export default function ContentPanel({
               </Text>
             ) : null}
           </View>
-          <ModeButtons />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.headerButtonScroll}
+            contentContainerStyle={styles.headerButtonScrollContent}
+          >
+            <ModeButtons />
+          </ScrollView>
         </View>
 
         <View
@@ -618,6 +662,10 @@ export default function ContentPanel({
               ref={swipeRef}
               horizontal
               pagingEnabled
+              // Focusable so keyboard users can scroll it (WCAG 2.1.1).
+              tabIndex={0}
+              role="region"
+              accessibilityLabel="Videos, swipe or use arrow keys"
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={handleSwipeEnd}
               style={{ flex: 1, backgroundColor: "#111" }}
@@ -696,6 +744,9 @@ export default function ContentPanel({
             ref={swipeRef}
             horizontal
             pagingEnabled
+            tabIndex={0}
+            role="region"
+            accessibilityLabel="Videos, swipe or use arrow keys"
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={handleSwipeEnd}
             style={StyleSheet.absoluteFill}
@@ -815,6 +866,18 @@ const styles = StyleSheet.create({
   },
   headerButtons: {
     flexDirection: "row",
+  },
+  headerBarStacked: {
+    flexDirection: "column",
+    alignItems: "stretch",
+  },
+  headerButtonScroll: {
+    marginTop: 8,
+    flexGrow: 0,
+  },
+  headerButtonScrollContent: {
+    // Cancel the first button's marginLeft so the row lines up with the title.
+    marginLeft: -8,
   },
   headerBtn: {
     flexDirection: "row",

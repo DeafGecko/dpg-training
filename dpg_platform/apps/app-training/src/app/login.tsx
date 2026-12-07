@@ -30,6 +30,9 @@ const collectAccessKeys = (data: any[]) => {
   return keys;
 };
 
+// 7.56:1 on the #e2e2e2 background (WCAG AA and AAA for normal text).
+const ERROR_TEXT = "#7f2219";
+
 export default function Login() {
   const [enteredKey, setEnteredKey] = useState("");
   const [hasError, setHasError] = useState(false);
@@ -71,7 +74,7 @@ export default function Login() {
       </TouchableOpacity>
       {hasError && (
         <View style={styles.errorRow}>
-          <AlertCircle size={16} color="#c0392b" />
+          <AlertCircle size={16} color={ERROR_TEXT} />
           <Text style={styles.errorText}>Invalid key. Please try again.</Text>
         </View>
       )}
@@ -133,7 +136,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   errorText: {
-    color: "#c0392b",
+    color: ERROR_TEXT,
     fontSize: 14,
     marginLeft: 6,
   },

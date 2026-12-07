@@ -57,3 +57,26 @@ for (const file of htmlFiles(DIST)) {
   }
 }
 console.log(`clean-dist: added favicon tags to ${tagged} HTML file(s).`);
+
+// 3. Publish the story icons at plain URLs: assets/icons/topics/<theme>/<file>
+//    -> /topics/<theme>/<file>, so a story's `story_icon` can be downloaded
+//    (and linked) by name without the hashed bundler path.
+const TOPICS_SRC = path.join(__dirname, "../assets/icons/topics");
+const TOPICS_OUT = path.join(DIST, "topics");
+const ICON_EXT = /\.(png|jpe?g|svg)$/i;
+
+let copied = 0;
+for (const theme of fs.readdirSync(TOPICS_SRC, { withFileTypes: true })) {
+  if (!theme.isDirectory()) continue;
+  const outDir = path.join(TOPICS_OUT, theme.name);
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const file of fs.readdirSync(path.join(TOPICS_SRC, theme.name))) {
+    if (!ICON_EXT.test(file)) continue;
+    fs.copyFileSync(
+      path.join(TOPICS_SRC, theme.name, file),
+      path.join(outDir, file),
+    );
+    copied++;
+  }
+}
+console.log(`clean-dist: copied ${copied} story icon(s) to /topics/.`);
