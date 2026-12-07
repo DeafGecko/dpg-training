@@ -1,6 +1,6 @@
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as VideoThumbnails from "expo-video-thumbnails";
-import { FileText, Video } from "lucide-react-native";
+import { Download, FileText, Video } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -13,12 +13,14 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { getStoryIconByFile } from "../constants/storyIcons";
 import { ThemeType } from "../hooks/use-theme";
 import { parseMediaString } from "../utils/dataHelper";
 import PdfViewer from "./PdfViewer";
 
 type Story = {
   story_title: string;
+  story_icon?: string | null;
   "book-bible"?: string;
   ref?: string;
   storyboard_videos: string | null | undefined;
@@ -51,6 +53,26 @@ const getVimeoEmbedUrl = (url: string): string | null => {
     ? `https://player.vimeo.com/video/${id}?h=${hash}&autoplay=0`
     : `https://player.vimeo.com/video/${id}?autoplay=0`;
 };
+
+// Web: save a bundled image asset to the user's computer under `fileName`.
+async function downloadAsset(source: any, fileName: string) {
+  const uri: string | undefined =
+    typeof source === "string" ? source : source?.uri;
+  if (!uri || typeof document === "undefined") return;
+  try {
+    const blob = await (await fetch(uri)).blob();
+    const href = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(href);
+  } catch {
+    window.open(uri, "_blank");
+  }
+}
 
 const isExternalLink = (url: string) =>
   url.includes("t.me/") || url.includes("telegram");
@@ -289,8 +311,26 @@ export default function ContentPanel({
     { key: "signRoots", label: "Sign Roots", Icon: Video, show: hasSignRoots },
   ];
 
+  // Story icon download (web only), from the story's `story_icon` file name.
+  const storyPng = getStoryIconByFile(story?.story_icon);
+  const canDownloadIcon = !!storyPng && typeof document !== "undefined";
+
   const ModeButtons = () => (
     <View style={styles.headerButtons}>
+      {canDownloadIcon && storyPng && (
+        <TouchableOpacity
+          onPress={() => downloadAsset(storyPng.source, storyPng.file)}
+          accessibilityLabel="Download story icon"
+          style={[
+            styles.headerBtn,
+            styles.headerBtnOutline,
+            { borderColor: outlineBorderColor },
+          ]}
+        >
+          <Image source={storyPng.source} style={styles.downloadThumb} />
+          <Download size={15} color={outlineTextColor} strokeWidth={2.25} />
+        </TouchableOpacity>
+      )}
       {modeOptions
         .filter((option) => option.show)
         .map((option) => {
@@ -770,6 +810,14 @@ const styles = StyleSheet.create({
   headerBtnOutline: {
     backgroundColor: "transparent",
     borderWidth: 1.5,
+  },
+  downloadThumb: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: "#b2a426",
+    marginVertical: -4,
   },
   headerBtnText: {
     color: "#fff",
