@@ -156,7 +156,14 @@ export default function Sidebar({
               <Text
                 style={[
                   styles.topicTitle,
-                  { color: theme === "highContrast" ? "#FFFF00" : "#1a3a4a" },
+                  {
+                    color:
+                      theme === "highContrast"
+                        ? "#FFFF00"
+                        : theme === "dark"
+                          ? "#b2a426"
+                          : "#1a3a4a",
+                  },
                 ]}
               >
                 {line1}
@@ -164,7 +171,14 @@ export default function Sidebar({
               <Text
                 style={[
                   styles.topicSubtitle,
-                  { color: theme === "highContrast" ? "#FFFF00" : "#333" },
+                  {
+                    color:
+                      theme === "highContrast"
+                        ? "#FFFF00"
+                        : theme === "dark"
+                          ? "#FFFFFF"
+                          : "#333",
+                  },
                 ]}
               >
                 {line2}
@@ -312,6 +326,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+    backgroundColor: "#ffffff", // fills letterbox gaps around the icon
     zIndex: 10,
   },
   topicTitle: {
