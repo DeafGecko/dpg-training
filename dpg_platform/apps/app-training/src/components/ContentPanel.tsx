@@ -1,5 +1,6 @@
 import { useVideoPlayer, VideoView } from "expo-video";
 import * as VideoThumbnails from "expo-video-thumbnails";
+import { FileText, Video } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -14,6 +15,7 @@ import {
 } from "react-native";
 import { ThemeType } from "../hooks/use-theme";
 import { parseMediaString } from "../utils/dataHelper";
+import PdfViewer from "./PdfViewer";
 
 type Story = {
   story_title: string;
@@ -22,7 +24,10 @@ type Story = {
   storyboard_videos: string | null | undefined;
   sign_roots_videos: string | null | undefined;
   exegesis_slides: string | null | undefined;
+  "lexicon-color"?: string | null;
 };
+
+type Mode = "storyboard" | "signRoots" | "exegesis" | "lexicon";
 
 const MOBILE_BREAKPOINT = 768;
 const THUMB_W = 90;
@@ -134,9 +139,7 @@ export default function ContentPanel({
 }) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [pagerHeight, setPagerHeight] = useState(0);
-  const [mode, setMode] = useState<"storyboard" | "signRoots" | "exegesis">(
-    "storyboard",
-  );
+  const [mode, setMode] = useState<Mode>("storyboard");
   const { width, height } = useWindowDimensions();
   const isMobile = width < MOBILE_BREAKPOINT;
   const isLandscape = width > height;
@@ -154,12 +157,11 @@ export default function ContentPanel({
     .filter(Boolean)
     .map((source) => ({ type: "video" as const, source }));
 
-  const exegesisSlides = parseMediaString(story?.exegesis_slides)
-    .map((url) => formatDropboxUrl(url))
-    .filter(Boolean)
-    .map((source) => ({ type: "video" as const, source }));
+  // Lexicon and Exegesis are PDFs, shown one page at a time in PdfViewer.
+  const lexiconPdf = parseMediaString(story?.["lexicon-color"])[0] ?? null;
+  const exegesisPdf = parseMediaString(story?.exegesis_slides)[0] ?? null;
 
-  // Default mode priority per story: Sign Roots -> Storyboard -> Exegesis
+  // Default mode priority per story: Sign Roots -> Storyboard -> Exegesis -> Lexicon
   useEffect(() => {
     if (signRootsSlides.length > 0) {
       setMode("signRoots");
@@ -169,8 +171,12 @@ export default function ContentPanel({
       setMode("storyboard");
       return;
     }
-    if (exegesisSlides.length > 0) {
+    if (exegesisPdf) {
       setMode("exegesis");
+      return;
+    }
+    if (lexiconPdf) {
+      setMode("lexicon");
     }
   }, [story]);
 
@@ -205,12 +211,14 @@ export default function ContentPanel({
     );
   }
 
+  const pdfUrl =
+    mode === "lexicon" ? lexiconPdf : mode === "exegesis" ? exegesisPdf : null;
   const slides =
     mode === "storyboard"
       ? storyboardSlides
       : mode === "signRoots"
         ? signRootsSlides
-        : exegesisSlides;
+        : [];
   const hasStoryboard = storyboardSlides.length > 0;
   const hasSignRoots = signRootsSlides.length > 0;
 
@@ -262,77 +270,53 @@ export default function ContentPanel({
   const outlineBorderColor = theme === "dark" ? "#777777" : colors.text;
   const outlineTextColor = theme === "dark" ? "#c8c8c8" : colors.text;
 
-  // ── Mode toggle buttons (Exegesis | Storyboard | Sign Roots) ──
+  // ── Mode toggle buttons (Lexicon | Exegesis | Storyboard | Sign Roots) ──
+  // Document icon for PDF modes, video icon for video modes.
+  const modeOptions: {
+    key: Mode;
+    label: string;
+    Icon: typeof FileText;
+    show: boolean;
+  }[] = [
+    { key: "lexicon", label: "Lexicon", Icon: FileText, show: !!lexiconPdf },
+    { key: "exegesis", label: "Exegesis", Icon: FileText, show: !!exegesisPdf },
+    {
+      key: "storyboard",
+      label: "Storyboard",
+      Icon: Video,
+      show: hasStoryboard,
+    },
+    { key: "signRoots", label: "Sign Roots", Icon: Video, show: hasSignRoots },
+  ];
+
   const ModeButtons = () => (
     <View style={styles.headerButtons}>
-      {exegesisSlides.length > 0 && (
-        <TouchableOpacity
-          onPress={() => setMode("exegesis")}
-          style={[
-            styles.headerBtn,
-            mode === "exegesis"
-              ? { backgroundColor: activeColor }
-              : [styles.headerBtnOutline, { borderColor: outlineBorderColor }],
-          ]}
-        >
-          <Text
-            style={[
-              styles.headerBtnText,
-              {
-                color: mode === "exegesis" ? activeTextColor : outlineTextColor,
-              },
-            ]}
-          >
-            Exegesis
-          </Text>
-        </TouchableOpacity>
-      )}
-      {hasStoryboard && (
-        <TouchableOpacity
-          onPress={() => setMode("storyboard")}
-          style={[
-            styles.headerBtn,
-            mode === "storyboard"
-              ? { backgroundColor: activeColor }
-              : [styles.headerBtnOutline, { borderColor: outlineBorderColor }],
-          ]}
-        >
-          <Text
-            style={[
-              styles.headerBtnText,
-              {
-                color:
-                  mode === "storyboard" ? activeTextColor : outlineTextColor,
-              },
-            ]}
-          >
-            Storyboard
-          </Text>
-        </TouchableOpacity>
-      )}
-      {hasSignRoots && (
-        <TouchableOpacity
-          onPress={() => setMode("signRoots")}
-          style={[
-            styles.headerBtn,
-            mode === "signRoots"
-              ? { backgroundColor: activeColor }
-              : [styles.headerBtnOutline, { borderColor: outlineBorderColor }],
-          ]}
-        >
-          <Text
-            style={[
-              styles.headerBtnText,
-              {
-                color:
-                  mode === "signRoots" ? activeTextColor : outlineTextColor,
-              },
-            ]}
-          >
-            Sign Roots
-          </Text>
-        </TouchableOpacity>
-      )}
+      {modeOptions
+        .filter((option) => option.show)
+        .map((option) => {
+          const textColor =
+            mode === option.key ? activeTextColor : outlineTextColor;
+          return (
+            <TouchableOpacity
+              key={option.key}
+              onPress={() => setMode(option.key)}
+              style={[
+                styles.headerBtn,
+                mode === option.key
+                  ? { backgroundColor: activeColor }
+                  : [
+                      styles.headerBtnOutline,
+                      { borderColor: outlineBorderColor },
+                    ],
+              ]}
+            >
+              <option.Icon size={15} color={textColor} strokeWidth={2.25} />
+              <Text style={[styles.headerBtnText, { color: textColor }]}>
+                {option.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
     </View>
   );
 
@@ -565,7 +549,13 @@ export default function ContentPanel({
           style={{ flex: 1, backgroundColor: "#111" }}
           onLayout={(e) => setPagerHeight(e.nativeEvent.layout.height)}
         >
-          {total > 0 ? (
+          {pdfUrl ? (
+            <PdfViewer
+              key={pdfUrl}
+              url={pdfUrl}
+              layout={mode === "lexicon" ? "scroll" : "paged"}
+            />
+          ) : total > 0 ? (
             <ScrollView
               ref={swipeRef}
               horizontal
@@ -637,7 +627,13 @@ export default function ContentPanel({
   if (isMobile && isLandscape) {
     return (
       <View style={{ width, height, backgroundColor: "#000" }}>
-        {total > 0 ? (
+        {pdfUrl ? (
+          <PdfViewer
+            key={pdfUrl}
+            url={pdfUrl}
+            layout={mode === "lexicon" ? "scroll" : "paged"}
+          />
+        ) : total > 0 ? (
           <ScrollView
             ref={swipeRef}
             horizontal
@@ -693,14 +689,20 @@ export default function ContentPanel({
 
       <View style={styles.body}>
         <View style={[styles.mainViewer, { backgroundColor: "#333333" }]}>
-          {currentItem?.type === "video" ? (
+          {pdfUrl ? (
+            <PdfViewer
+              key={pdfUrl}
+              url={pdfUrl}
+              layout={mode === "lexicon" ? "scroll" : "paged"}
+            />
+          ) : currentItem?.type === "video" ? (
             <VideoItem
               key={currentItem.source}
               source={currentItem.source}
               style={styles.mainMedia}
             />
           ) : null}
-          {total === 0 && (
+          {!pdfUrl && total === 0 && (
             <Text style={{ color: "#fff" }}>
               No media available for this view.
             </Text>
@@ -757,6 +759,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   headerBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 6,

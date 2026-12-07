@@ -33,6 +33,7 @@ function hasAnyMedia(story: any) {
     story?.storyboard_videos,
     story?.sign_roots_videos,
     story?.exegesis_slides,
+    story?.["lexicon-color"],
   ].some((value) => typeof value === "string" && value.trim().length > 0);
 }
 
