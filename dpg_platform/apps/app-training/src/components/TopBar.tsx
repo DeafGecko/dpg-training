@@ -34,7 +34,7 @@ import SaltLight from "../../assets/icons/topics/T-03/salt_light.svg";
 import Warning from "../../assets/icons/topics/T-03/warning.svg";
 
 // B-17 Esther (PNG)
-const ESTHER_PNG: Record<string, any> = {
+const STORY_PNG: Record<string, any> = {
   "B-17-1": require("../../assets/icons/topics/B-17/17.001.001-009.png"),
   "B-17-2": require("../../assets/icons/topics/B-17/17.001.010-012.png"),
   "B-17-3": require("../../assets/icons/topics/B-17/17.001.013-022.png"),
@@ -66,6 +66,22 @@ const ESTHER_PNG: Record<string, any> = {
   "B-17-29": require("../../assets/icons/topics/B-17/17.009.023-028.png"),
   "B-17-30": require("../../assets/icons/topics/B-17/17.009.029-032.png"),
   "B-17-31": require("../../assets/icons/topics/B-17/17.010.001-003.png"),
+  "B-42-1": require("../../assets/icons/topics/B-42/42.001.001-004.png"),
+  "B-42-2": require("../../assets/icons/topics/B-42/42.001.005-007.png"),
+  "B-42-3": require("../../assets/icons/topics/B-42/42.001.008-017.png"),
+  "B-42-4": require("../../assets/icons/topics/B-42/42.001.018-023.png"),
+  "B-42-5": require("../../assets/icons/topics/B-42/42.001.024-025.png"),
+  "B-42-6": require("../../assets/icons/topics/B-42/42.001.026-038.png"),
+  "B-42-7": require("../../assets/icons/topics/B-42/42.001.039-045.png"),
+  "B-42-8": require("../../assets/icons/topics/B-42/42.001.046-050.png"),
+  "B-42-9": require("../../assets/icons/topics/B-42/42.001.051-056.png"),
+  "B-42-10": require("../../assets/icons/topics/B-42/42.001.057-066.png"),
+  "B-42-11": require("../../assets/icons/topics/B-42/42.001.067-075.png"),
+  "B-42-12": require("../../assets/icons/topics/B-42/42.001.076-079.png"),
+  "B-42-13": require("../../assets/icons/topics/B-42/42.001.080-000.png"),
+  "B-42-14": require("../../assets/icons/topics/B-42/42.002.001-007.png"),
+  "B-42-15": require("../../assets/icons/topics/B-42/42.002.008-020.png"),
+  "B-42-16": require("../../assets/icons/topics/B-42/42.002.021-024.png"),
 };
 
 const STORY_ICON_MAP: Record<string, React.FC<SvgProps>> = {
@@ -127,7 +143,7 @@ export default function TopBar({
         const isSelected = activeStory?.story_id === story.story_id;
         const iconKey = `${story.theme_id}-${story.story_id}`;
         const SvgIcon = STORY_ICON_MAP[iconKey];
-        const pngSource = ESTHER_PNG[iconKey];
+        const pngSource = STORY_PNG[iconKey];
         return (
           <TouchableOpacity
             key={story.story_id}

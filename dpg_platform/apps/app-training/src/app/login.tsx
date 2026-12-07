@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { AlertCircle, LogIn } from "lucide-react-native";
+import { AlertCircle, KeyRound } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
   StyleSheet,
@@ -51,8 +51,8 @@ export default function Login() {
     <View style={styles.container}>
       <DpgLogo width={320} height={320} />
       <View style={styles.titleRow}>
-        <LogIn size={18} color="#46697C" />
-        <Text style={styles.title}>Login</Text>
+        <KeyRound size={18} color="#46697C" />
+        <Text style={styles.title}>Access Key</Text>
       </View>
       <TextInput
         style={styles.input}
@@ -60,7 +60,7 @@ export default function Login() {
         placeholderTextColor="#b0b0b0"
         value={enteredKey}
         onChangeText={setEnteredKey}
-        autoCapitalize="characters"
+        autoCapitalize="none"
         onSubmitEditing={submitAccessKey}
       />
       <TouchableOpacity

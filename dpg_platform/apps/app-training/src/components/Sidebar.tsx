@@ -16,6 +16,7 @@ import EstherIcon from "../../assets/icons/topics/B-17/17.000.000-000.svg";
 import JesusIcon from "../../assets/icons/topics/T-01/555-jesus.svg";
 import ChurchIcon from "../../assets/icons/topics/T-02/555-church.svg";
 import MissionIcon from "../../assets/icons/topics/T-03/555-mission.svg";
+import LukeIcon from "../../assets/icons/topics/B-42/42.000.000-000.svg";
 import { ThemeType } from "../hooks/use-theme";
 
 export const ALL_TOPICS: {
@@ -37,7 +38,8 @@ export const ALL_TOPICS: {
     line2: "Foundation Stories",
     Icon: MissionIcon,
   },
-  { id: "B-17", line1: "Esther", line2: "Story Set", Icon: EstherIcon },
+  { id: "B-17", line1: "Esther", line2: "Story Passages", Icon: EstherIcon },
+  { id: "B-42", line1: "Luke", line2: "Story Passages", Icon: LukeIcon },
 ];
 
 const THEMES: { key: ThemeType; label: string; Icon: any }[] = [
@@ -145,8 +147,9 @@ export default function Sidebar({
                 ]}
               >
                 <Icon
-                  width={80}
-                  height={100}
+                  // Active wrapper is 73x105 with a 4px border: fit inside it.
+                  width={isActive ? 65 : 80}
+                  height={isActive ? 97 : 100}
                   color={theme === "highContrast" ? "#FFFF00" : undefined}
                 />
               </View>
@@ -308,6 +311,7 @@ const styles = StyleSheet.create({
     borderRadius: 0,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
     zIndex: 10,
   },
   topicTitle: {
