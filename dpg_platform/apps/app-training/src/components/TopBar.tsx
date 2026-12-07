@@ -70,6 +70,8 @@ type TopBarProps = {
 };
 
 const MOBILE_BREAKPOINT = 768;
+// Share of a story PNG taken up by its circle (measured: 1249px of 1295px).
+const PNG_CIRCLE_RATIO = 0.965;
 
 export default function TopBar({
   stories = [],
@@ -95,6 +97,16 @@ export default function TopBar({
         const iconKey = `${story.theme_id}-${story.story_id}`;
         const SvgIcon = STORY_ICON_MAP[iconKey];
         const pngSource = STORY_PNG[iconKey]?.source;
+        const borderWidth = isSelected
+          ? theme === "highContrast"
+            ? 5
+            : 4
+          : 2;
+        // PNG art is a circle (~96% of the image) with a number badge in the
+        // corner. Fit the circle inside the ring and let the badge overlap it.
+        const inner = iconSize - borderWidth * 2;
+        const pngSize = inner / PNG_CIRCLE_RATIO;
+        const pngOffset = (inner - pngSize) / 2;
         return (
           <TouchableOpacity
             key={story.story_id}
@@ -109,11 +121,8 @@ export default function TopBar({
                     ? "#FFFF00"
                     : "#b2a426"
                   : "#333333",
-                borderWidth: isSelected
-                  ? theme === "highContrast"
-                    ? 5
-                    : 4
-                  : 2,
+                borderWidth,
+                overflow: pngSource ? "visible" : "hidden",
                 opacity: !isSelected && !!activeStory ? 0.35 : 1,
                 marginHorizontal: horizontal ? 4 : 5,
               },
@@ -123,8 +132,14 @@ export default function TopBar({
             {pngSource ? (
               <Image
                 source={pngSource}
-                style={{ width: iconSize, height: iconSize }}
-                resizeMode="cover"
+                style={{
+                  position: "absolute",
+                  width: pngSize,
+                  height: pngSize,
+                  top: pngOffset,
+                  left: pngOffset,
+                }}
+                resizeMode="contain"
               />
             ) : SvgIcon ? (
               <SvgIcon width={iconSize} height={iconSize} />

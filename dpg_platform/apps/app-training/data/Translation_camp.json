@@ -905,7 +905,7 @@
                 "story_title": "Luke Introduction",
                 "book-bible": "Luke",
                 "ref": "1:1-4",
-                "story_icon": "42.001.001-004.png",
+                "story_icon.1": null,
                 "exegesis_slides": "https://www.dropbox.com/scl/fi/r8p8fbckowap8w124sajy/HERM-42.001.001-004-Intro-Luke-1.1-4.pdf?rlkey=t6i6xosbkk6itlre3cquryhto&st=5zbpr9c1&dl=0",
                 "lexicon-color": "https://www.dropbox.com/scl/fi/7wfwr16jsjcthrqn6ctv8/Lexicon-Bible-Passage-Color-Study-Intro-Luke-1.1-4.pdf?rlkey=35t64x44cxc4m6iq3wy8o4qj8&st=upzzvsk4&dl=0",
                 "storyboard_videos": "https://www.dropbox.com/scl/fi/ccwk593v8ifvovogh3el2/Video-SB-Keynotes-42.001.001-004-Introduction-Luke1.1-4.key.mp4?rlkey=i92qvia3gpb66awybf7yc5j4w&st=kak0ck4i&dl=0",
@@ -1021,7 +1021,7 @@
                 "ref": "1:39-45",
                 "story_icon.1": null,
                 "exegesis_slides": null,
-                "lexicon-color": null,
+                "lexicon-color": "https://www.dropbox.com/scl/fi/vufwbnyvdqa6pi606w9dt/Lexicon-Bible-Passage-Color-Study-Mary-Visits-Elizabeth-Luke-1.39-45.pdf?rlkey=92b9v4dwwipmcx8m1ynhroknx&st=denzq9k2&dl=0",
                 "storyboard_videos": "https://www.dropbox.com/scl/fi/x3bxd92e18wrxx6shqg9e/Video-SB-42.001.039-045-Mary-Visits-Cousin-Elizabeth-Luke_1.39-45.mp4?rlkey=8qmgw2kviz85c30w5wu2ijk60&st=tves02mu&dl=0",
                 "sign_roots_videos": "https://vimeo.com/1208480436, https://vimeo.com/1223051259, https://vimeo.com/1226690195, https://vimeo.com/1220248006, https://vimeo.com/1206141138"
         },
@@ -1039,7 +1039,7 @@
                 "book-bible": "Luke",
                 "ref": "1:46-50",
                 "story_icon.1": null,
-                "exegesis_slides": null,
+                "exegesis_slides": "https://www.dropbox.com/scl/fi/jlffssucvm8qnfy8h50pd/HERM-Mary-s-Praise-1-of-2-Luke-1.46-50.pdf?rlkey=s0suwhlawcdqqqdn6o5j3ywfg&st=7zrktatv&dl=0",
                 "lexicon-color": null,
                 "storyboard_videos": "https://www.dropbox.com/scl/fi/437yqo6u5hfyxs9hkfy24/Video-SB-Keynotes-42.001.046-050-Mary-s-Praise-1-of-2-Luke1.46-50.key.mp4?rlkey=r500tssqqd0480u1np0nrgjn2&st=a3olgov3&dl=0",
                 "sign_roots_videos": "https://vimeo.com/1253252456, https://vimeo.com/1249476463, https://vimeo.com/1223115475, https://vimeo.com/1206141132"
@@ -1058,8 +1058,8 @@
                 "book-bible": "Luke",
                 "ref": "1:51-56",
                 "story_icon.1": null,
-                "exegesis_slides": null,
-                "lexicon-color": null,
+                "exegesis_slides": "https://www.dropbox.com/scl/fi/goo1rgb96yqnqt8w0dbv8/HERM-Mary-s-Praise-2-of-2-Luke-1.51-56.pdf?rlkey=41h1bvakn8npjxauugjxsue7y&st=ysphho8b&dl=0",
+                "lexicon-color": "https://www.dropbox.com/scl/fi/cali17qbksh1ozmo8osam/Lexicon-Bible-Passage-Color-StudyMary-s-Praise-2-of-2-Luke-1.51-56.pdf?rlkey=x1etunow13kwjay5qy56bcuj1&st=zb18h4x1&dl=0",
                 "storyboard_videos": "https://www.dropbox.com/scl/fi/ls2hlyf2gru27w69qnhui/Video-Storyboard-Keynotes-42.001.051-0565-Mary-s-Praise-2-of-2-Luke1.51-56.key.mp4?rlkey=gwkulz7wvwx7u351z5ydfhhyh&st=2in2kiwb&dl=0",
                 "sign_roots_videos": "https://vimeo.com/1253252466, https://vimeo.com/1249476446, https://vimeo.com/1223115473, https://vimeo.com/1220194695"
         },
