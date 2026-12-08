@@ -197,6 +197,21 @@ export default function Sidebar({
         })}
       </ScrollView>
 
+      {/* Thin line separating the topics from Settings */}
+      <View
+        style={[
+          styles.settingsDivider,
+          {
+            backgroundColor:
+              theme === "dark"
+                ? "#4a4a4a"
+                : theme === "highContrast"
+                  ? "#FFFF00"
+                  : "#c9d1d6",
+          },
+        ]}
+      />
+
       {/* Settings button at bottom */}
       <Pressable
         style={({ pressed }) => [
@@ -380,6 +395,10 @@ const styles = StyleSheet.create({
   },
 
   // Settings
+  settingsDivider: {
+    height: 1,
+    marginHorizontal: 24,
+  },
   settingsBtn: {
     flexDirection: "column",
     alignItems: "center",
