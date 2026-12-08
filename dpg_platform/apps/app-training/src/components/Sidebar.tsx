@@ -43,8 +43,8 @@ export const ALL_TOPICS: {
     line2: "Foundation Stories",
     Icon: MissionIcon,
   },
-  { id: "B-17", line1: "Esther", line2: "Story Passages", Icon: EstherIcon },
-  { id: "B-42", line1: "Luke", line2: "Story Passages", Icon: LukeIcon },
+  { id: "B-17", line1: "Esther", line2: "Stories", Icon: EstherIcon },
+  { id: "B-42", line1: "Luke", line2: "Stories", Icon: LukeIcon },
 ];
 
 const THEMES: { key: ThemeType; label: string; Icon: any }[] = [
